@@ -25,3 +25,23 @@ Plataforma de distribuição digital de jogos, com catálogo, sistema de compras
    ```bash
    docker compose up -d
    ```
+
+## Executando a API (Back-end)
+
+1. Entre na pasta `backend/` e instale as dependências:
+   ```bash
+   cd backend
+   npm install
+   ```
+2. Configure o ambiente:
+   ```bash
+   cp .env.example .env
+   ```
+3. Inicie em modo de desenvolvimento:
+   ```bash
+   npm run dev
+   ```
+
+## Endpoints disponíveis
+
+- `GET /health` — Verifica o status da API e a conexão com o banco `plataforma_jogos`.
