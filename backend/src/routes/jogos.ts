@@ -53,3 +53,18 @@ jogosRouter.get('/:id', async (req: Request, res: Response) => {
 
   res.json(result.rows[0]); // só o primeiro, não a lista
 });
+
+jogosRouter.get('/:id/dlcs', async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    if(!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ message: 'ID inválido' });
+    }
+    const result = await pool.query(
+        `SELECT iddlc AS id, titulodlc AS titulo, precodlc AS preco
+         FROM dlc
+         WHERE jogo_idjogo = $1`,
+        [id]
+    )
+    
+    res.json(result.rows);
+});

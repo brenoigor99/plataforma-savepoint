@@ -32,3 +32,26 @@ it('GET /jogos/abc responde 400', async () =>{
   const res = await request(app).get('/jogos/abc');
   expect(res.status).toBe(400);
 });
+
+it('GET /jogos/1/dlcs lista as DLCs', async () => {
+  const res = await request(app).get('/jogos/1/dlcs');
+  expect(res.status).toBe(200);
+  expect(res.body).toHaveLength(1);
+});
+
+it('GET /jogos/2/dlcs devolve lista vazia', async () => {
+  const res = await request(app).get('/jogos/2/dlcs');
+  expect(res.status).toBe(200);
+  expect(res.body).toEqual([]);
+});
+
+it('GET /jogos/abc/dlcs responde 400', async () => {
+  const res = await request(app).get('/jogos/abc/dlcs');
+  expect(res.status).toBe(400);
+});
+
+it('GET /jogos/999/dlcs devolve lista vazia', async () => {
+  const res = await request(app).get('/jogos/999/dlcs');
+  expect(res.status).toBe(200);
+  expect(res.body).toEqual([]);
+});
