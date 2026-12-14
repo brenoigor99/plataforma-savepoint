@@ -72,3 +72,25 @@ it('GET /jogos/999/generos devolve lista vazia', async () => {
   expect(res.status).toBe(200);
   expect(res.body).toEqual([]);
 });
+
+it('GET /jogos/1/conquistas lista as conquistas', async () => {
+  const res = await request(app).get('/jogos/1/conquistas');
+  expect(res.status).toBe(200);
+  expect(res.body).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ nome: 'Tornou-se Lorde'}),
+    ])
+  )
+});
+
+it('GET /jogos/3/conquistas devolve lista vazia', async () => {
+  const res = await request(app).get('/jogos/3/conquistas');
+  expect(res.status).toBe(200);
+  expect(res.body).toEqual([]);
+});
+
+it('GET /jogos/abc/conquistas responde 400', async () => {
+  const res = await request(app).get('/jogos/abc/conquistas');
+  expect(res.status).toBe(400);
+});
+

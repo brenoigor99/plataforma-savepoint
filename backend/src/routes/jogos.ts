@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { pool } from '../config/db';
+import { it } from 'node:test';
 
 // Router: um grupo de rotas do mesmo assunto
 export const jogosRouter = Router();
@@ -81,5 +82,21 @@ jogosRouter.get('/:id/generos', async (req: Request, res: Response) => {
         [id]
     )
     
+    res.json(result.rows);
+});
+
+jogosRouter.get('/:id/conquistas', async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    if(!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ message: 'ID inválido' });
+    }
+    const result = await pool.query(
+        `SELECT idconquista AS id, nomeconquista AS nome,
+        descricaoconquista AS descricao, xpconquista AS xp
+         FROM conquista
+         WHERE jogo_idjogo = $1`,
+        [id]
+    )
+
     res.json(result.rows);
 });
