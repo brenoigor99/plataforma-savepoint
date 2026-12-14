@@ -55,3 +55,20 @@ it('GET /jogos/999/dlcs devolve lista vazia', async () => {
   expect(res.status).toBe(200);
   expect(res.body).toEqual([]);
 });
+
+it('GET /jogos/1/generos lista os gêneros', async () => {
+  const res = await request(app).get('/jogos/1/generos');
+  expect(res.status).toBe(200);
+  expect(res.body).toHaveLength(2);
+});
+
+it('GET /jogos/abc/generos devolve 400', async () => {
+  const res = await request(app).get('/jogos/abc/generos');
+  expect(res.status).toBe(400);
+});
+
+it('GET /jogos/999/generos devolve lista vazia', async () => {
+  const res = await request(app).get('/jogos/999/generos');
+  expect(res.status).toBe(200);
+  expect(res.body).toEqual([]);
+});
