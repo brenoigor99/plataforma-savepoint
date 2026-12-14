@@ -65,6 +65,21 @@ jogosRouter.get('/:id/dlcs', async (req: Request, res: Response) => {
          WHERE jogo_idjogo = $1`,
         [id]
     )
+
+    res.json(result.rows);
+});
+
+jogosRouter.get('/:id/generos', async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    if(!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ message: 'ID inválido' });
+    }
+    const result = await pool.query(
+        `SELECT idgenero AS id, nomegenero AS nome
+         FROM vw_jogos_por_genero
+         WHERE idjogo = $1`,
+        [id]
+    )
     
     res.json(result.rows);
 });
