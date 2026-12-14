@@ -45,3 +45,18 @@ Plataforma de distribuição digital de jogos, com catálogo, sistema de compras
 ## Endpoints disponíveis
 
 - `GET /health` — Verifica o status da API e a conexão com o banco `plataforma_jogos`.
+
+## Endpoints
+
+| Método e rota | O que devolve |
+|---|---|
+| GET /health | situação da API e do banco |
+| GET /jogos | catálogo |
+| GET /jogos/:id | um jogo (404 se não existir) |
+| GET /jogos/:id/dlcs | DLCs |
+| GET /jogos/:id/generos | gêneros |
+| GET /jogos/:id/conquistas | conquistas |
+| GET /jogos/:id/servidores | servidores |
+
+## Melhorias futuras
+- Responder 404 nas listas de um jogo inexistente (hoje devolvem `[]`).
