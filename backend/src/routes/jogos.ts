@@ -31,3 +31,25 @@ jogosRouter.get('/', async (_req: Request, res: Response) => {
 
   res.json(result.rows); // rows é o array de linhas
 });
+
+jogosRouter.get('/:id', async (req: Request, res: Response) => {
+  const id = Number(req.params.id); // vem como texto, vira número
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ message: 'ID inválido' });
+  }
+
+  const result = await pool.query(
+    `SELECT idjogo AS id, titulojogo AS titulo, precojogo AS preco
+     FROM vw_catalogo_jogos
+     WHERE idjogo = $1
+    `,
+    [id]
+  );
+
+  if (result.rows.length === 0) {
+    return res.status(404).json({ message: 'Jogo não encontrado' });
+  }
+
+  res.json(result.rows[0]); // só o primeiro, não a lista
+});
