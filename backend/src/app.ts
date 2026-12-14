@@ -3,6 +3,7 @@
 import express, { Request, Response } from 'express';
 import { pool } from './config/db';
 import { notFound, errorHandler } from './middlewares/errors';
+import { jogosRouter } from './routes/jogos';
 
 export const app = express();
 
@@ -31,6 +32,8 @@ app.get('/health', async (_req: Request, res: Response) => {
     });
   }
 });
+
+app.use('/jogos', jogosRouter);
 
 app.use(notFound);
 app.use(errorHandler);
