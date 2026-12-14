@@ -94,3 +94,24 @@ it('GET /jogos/abc/conquistas responde 400', async () => {
   expect(res.status).toBe(400);
 });
 
+it('GET /jogos/1/servidores lista os servidores', async () => {
+  const res = await request(app).get('/jogos/1/servidores');
+  expect(res.status).toBe(200);
+  expect(res.body).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ regiao: 'América do Sul' }),
+      expect.objectContaining({ regiao: 'Europa' }),
+    ])
+  )
+});
+
+it('GET /jogos/2/servidores devolve lista vazia', async () => {
+  const res = await request(app).get('/jogos/2/servidores')
+  expect(res.status).toBe(200);
+  expect(res.body).toEqual([]);
+});
+
+it('GET /jogos/abc/servidores responde 400', async () => {
+  const res = await request(app).get('/jogos/abc/servidores');
+  expect(res.status).toBe(400);
+});

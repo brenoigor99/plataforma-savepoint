@@ -100,3 +100,19 @@ jogosRouter.get('/:id/conquistas', async (req: Request, res: Response) => {
 
     res.json(result.rows);
 });
+
+jogosRouter.get('/:id/servidores', async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    if(!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ message: 'ID inválido' });
+    }
+    const result = await pool.query(
+        `SELECT idservidor AS id, regiaoservidor AS regiao,
+        statusservidor AS status, capacidade_maxservidor AS capacidade
+         FROM servidor
+         WHERE jogo_idjogo = $1`,
+        [id]
+    )
+
+    res.json(result.rows);
+});
