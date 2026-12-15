@@ -15,6 +15,7 @@ function getRequiredEnv(name: string): string {
 
 export const env = {
   port: Number(process.env.PORT ?? 3000),
+  jwtSecret: getRequiredEnv('JWT_SECRET'),
   db: {
     host: process.env.DB_HOST ?? 'localhost',
     port: Number(process.env.DB_PORT ?? 5432),
