@@ -5,6 +5,7 @@ import { pool } from './config/db';
 import { notFound, errorHandler } from './middlewares/errors';
 import { jogosRouter } from './routes/jogos';
 import { authRouter } from './routes/auth';
+import { comprasRouter } from './routes/compras';
 
 export const app = express();
 
@@ -36,6 +37,7 @@ app.get('/health', async (_req: Request, res: Response) => {
 
 app.use('/jogos', jogosRouter);
 app.use('/auth', authRouter);
+app.use('/compras', comprasRouter);
 
 app.use(notFound);
 app.use(errorHandler);
