@@ -26,6 +26,8 @@ Plataforma de distribuição digital de jogos, com catálogo, sistema de compras
    docker compose up -d
    ```
 
+O banco é criado automaticamente na primeira execução, com os scripts da pasta `database/`. Esses scripts só rodam com o volume vazio; para recriar o banco (apagando os dados), use `docker compose down -v`.
+
 ## Executando a API (Back-end)
 
 1. Entre na pasta `backend/` e instale as dependências:
@@ -37,18 +39,18 @@ Plataforma de distribuição digital de jogos, com catálogo, sistema de compras
    ```bash
    cp .env.example .env
    ```
-3. Inicie em modo de desenvolvimento:
+3. Gere um segredo para o JWT e coloque-o em `JWT_SECRET` no `backend/.env`:
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+4. Inicie em modo de desenvolvimento:
    ```bash
    npm run dev
    ```
 
-## Endpoints disponíveis
-
-- `GET /health` — Verifica o status da API e a conexão com o banco `plataforma_jogos`.
-
 ## Endpoints
 
-| Método e rota | O que devolve |
+| Método e rota | O que faz |
 |---|---|
 | GET /health | situação da API e do banco |
 | GET /jogos | catálogo |
@@ -57,6 +59,26 @@ Plataforma de distribuição digital de jogos, com catálogo, sistema de compras
 | GET /jogos/:id/generos | gêneros |
 | GET /jogos/:id/conquistas | conquistas |
 | GET /jogos/:id/servidores | servidores |
+| POST /auth/register | cria a conta |
+| POST /auth/login | devolve o token |
+| GET /auth/me | dados do usuário logado (exige token) |
+| POST /compras | compra um jogo (exige token) |
+| POST /compras/dlc | compra uma DLC (exige token e o jogo base) |
+
+## Decisões
+
+- Preços vêm sempre do banco, nunca do cliente.
+- DLC repetida é barrada no backend (o banco não impede).
 
 ## Melhorias futuras
+
 - Responder 404 nas listas de um jogo inexistente (hoje devolvem `[]`).
+
+## Testes
+
+O projeto inclui testes de integração no diretório `backend/tests/`. Eles usam o banco real, então o Docker precisa estar ligado.
+
+```bash
+cd backend
+npm test
+```
