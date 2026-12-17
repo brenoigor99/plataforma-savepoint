@@ -69,6 +69,7 @@ O banco é criado automaticamente na primeira execução, com os scripts da past
 
 - Preços vêm sempre do banco, nunca do cliente.
 - DLC repetida é barrada no backend (o banco não impede).
+- `avaliacao.votosutilavaliacao` guarda "recomenda o jogo?" (sim/não); a API expõe como `recomenda`.
 
 ## Melhorias futuras
 
