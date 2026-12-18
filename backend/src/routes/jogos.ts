@@ -145,7 +145,7 @@ jogosRouter.post('/:id/avaliacoes', requireAuth, async (req: Request, res: Respo
   if (possui.rows.length === 0) {
     return res.status(403).json({ message: 'Você precisa ter o jogo para avaliá-lo' });
   }
-  
+
     try {
     await pool.query(
       `INSERT INTO avaliacao
@@ -161,4 +161,28 @@ jogosRouter.post('/:id/avaliacoes', requireAuth, async (req: Request, res: Respo
     }
     throw error;
   }
+});
+
+jogosRouter.get('/:id/avaliacoes', async (req: Request, res: Response) => {
+  // 1. converta e valide o id (copie da rota de DLCs)
+  const id = Number(req.params.id);
+  if(!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ message: 'ID inválido' });
+    }
+  // 2. consulte avaliacao a JOIN usuario u ON ... WHERE jogo_idjogo = $1
+  const result = await pool.query(`
+    SELECT
+      u.nicknameusuario AS autor,
+      a.comentarioavaliacao AS comentario,
+      a.dataavaliacao::text AS data,
+      a.votosutilavaliacao AS recomenda
+    FROM avaliacao a
+    JOIN usuario u ON a.usuario_idusuario = u.idusuario
+    WHERE a.jogo_idjogo = $1
+    ORDER BY a.dataavaliacao DESC
+  `, 
+  [id]
+  )
+  // 3. responda com as linhas
+  res.json(result.rows);
 });
