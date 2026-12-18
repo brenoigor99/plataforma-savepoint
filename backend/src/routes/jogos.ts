@@ -2,6 +2,9 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { pool } from '../config/db';
 import { it } from 'node:test';
+import { DatabaseError } from 'pg';
+import { z } from 'zod';
+import { requireAuth } from '../middlewares/auth';
 
 // Router: um grupo de rotas do mesmo assunto
 export const jogosRouter = Router();
@@ -115,4 +118,47 @@ jogosRouter.get('/:id/servidores', async (req: Request, res: Response) => {
     )
 
     res.json(result.rows);
+});
+
+const avaliacaoSchema = z.object({
+  comentario: z.string().trim().min(1).max(2000), // não aceita vazio
+  recomenda: z.boolean(),                         // true ou false, sem aspas
+});
+
+jogosRouter.post('/:id/avaliacoes', requireAuth, async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ message: 'ID inválido' });
+  }
+  const dados = avaliacaoSchema.safeParse(req.body);
+  if (!dados.success) {
+    return res.status(400).json({ message: 'Dados inválidos' });
+  }
+  const { comentario, recomenda } = dados.data;
+  const usuarioId = res.locals.usuarioId;
+
+  // o usuário tem o jogo na biblioteca?
+  const possui = await pool.query(
+    'SELECT 1 FROM biblioteca WHERE usuario_idusuario = $1 AND jogo_idjogo = $2',
+    [usuarioId, id]
+  );
+  if (possui.rows.length === 0) {
+    return res.status(403).json({ message: 'Você precisa ter o jogo para avaliá-lo' });
+  }
+  
+    try {
+    await pool.query(
+      `INSERT INTO avaliacao
+         (usuario_idusuario, jogo_idjogo, comentarioavaliacao, dataavaliacao, votosutilavaliacao)
+       VALUES ($1, $2, $3, NOW(), $4)`,
+      [usuarioId, id, comentario, recomenda]
+    );
+    res.status(201).json({ message: 'Avaliação registrada' });
+  } catch (error) {
+    // 23505: a chave (usuário, jogo) já existe
+    if (error instanceof DatabaseError && error.code === '23505') {
+      return res.status(409).json({ message: 'Você já avaliou esse jogo' });
+    }
+    throw error;
+  }
 });
