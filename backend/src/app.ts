@@ -7,6 +7,7 @@ import { jogosRouter } from './routes/jogos';
 import { authRouter } from './routes/auth';
 import { comprasRouter } from './routes/compras';
 import { bibliotecaRouter } from './routes/biblioteca';
+import { conquistaRouter } from './routes/conquistas';
 
 export const app = express();
 
@@ -40,6 +41,7 @@ app.use('/jogos', jogosRouter);
 app.use('/auth', authRouter);
 app.use('/compras', comprasRouter);
 app.use('/biblioteca', bibliotecaRouter);
+app.use('/conquistas', conquistaRouter);
 
 app.use(notFound);
 app.use(errorHandler);

@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { pool } from '../config/db';
-import { it } from 'node:test';
 import { DatabaseError } from 'pg';
 import { z } from 'zod';
 import { requireAuth } from '../middlewares/auth';
