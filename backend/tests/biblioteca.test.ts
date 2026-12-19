@@ -7,7 +7,7 @@ let token = ''; // vale para todos os testes do arquivo
 
 // roda uma vez, antes dos testes: cria um usuário novo e faz login
 beforeAll(async () => {
-  const sufixo = Date.now(); // número que muda a cada execução
+  const sufixo = `${Date.now()}${Math.floor(Math.random() * 10000)}`; // número que muda a cada execução
   const email = `teste${sufixo}@example.com`;
   await request(app)
     .post('/auth/register')
