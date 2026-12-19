@@ -59,21 +59,28 @@ O banco é criado automaticamente na primeira execução, com os scripts da past
 | GET /jogos/:id/generos | gêneros |
 | GET /jogos/:id/conquistas | conquistas |
 | GET /jogos/:id/servidores | servidores |
+| GET /jogos/:id/avaliacoes | avaliações de um jogo |
+| POST /jogos/:id/avaliacoes | avalia um jogo que o usuário possui (exige token) |
 | POST /auth/register | cria a conta |
 | POST /auth/login | devolve o token |
 | GET /auth/me | dados do usuário logado (exige token) |
 | POST /compras | compra um jogo (exige token) |
 | POST /compras/dlc | compra uma DLC (exige token e o jogo base) |
+| GET /biblioteca | jogos do usuário logado (exige token) |
 
 ## Decisões
 
 - Preços vêm sempre do banco, nunca do cliente.
+- O usuário de cada pedido vem do token, nunca do que o cliente envia.
 - DLC repetida é barrada no backend (o banco não impede).
 - `avaliacao.votosutilavaliacao` guarda "recomenda o jogo?" (sim/não); a API expõe como `recomenda`.
+- Só avalia quem tem o jogo na biblioteca (conferido no backend, o banco não impede).
+- Cada pessoa avalia cada jogo uma vez (garantido pela chave primária da tabela).
 
 ## Melhorias futuras
 
 - Responder 404 nas listas de um jogo inexistente (hoje devolvem `[]`).
+- Usar um banco separado para os testes (hoje eles deixam usuários `teste...` no banco de desenvolvimento).
 
 ## Testes
 
@@ -83,3 +90,5 @@ O projeto inclui testes de integração no diretório `backend/tests/`. Eles usa
 cd backend
 npm test
 ```
+
+Cada arquivo de teste cria o próprio usuário, com e-mail único, para os testes serem independentes.
