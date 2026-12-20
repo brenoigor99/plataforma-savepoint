@@ -8,8 +8,11 @@ import { authRouter } from './routes/auth';
 import { comprasRouter } from './routes/compras';
 import { bibliotecaRouter } from './routes/biblioteca';
 import { conquistaRouter } from './routes/conquistas';
+import cors from 'cors';
 
 export const app = express();
+
+app.use(cors({ origin: ['http://localhost:5173', 'http://127.0.0.1:5173'] }));
 
 // Permite que o Express leia corpos JSON enviados nas requisições
 app.use(express.json());
