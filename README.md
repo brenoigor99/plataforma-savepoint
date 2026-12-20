@@ -67,6 +67,7 @@ O banco é criado automaticamente na primeira execução, com os scripts da past
 | POST /compras | compra um jogo (exige token) |
 | POST /compras/dlc | compra uma DLC (exige token e o jogo base) |
 | GET /biblioteca | jogos do usuário logado (exige token) |
+| POST /conquistas/:id/desbloqueio | desbloqueia uma conquista do jogo que o usuário possui (exige token) |
 
 ## Decisões
 
@@ -76,6 +77,7 @@ O banco é criado automaticamente na primeira execução, com os scripts da past
 - `avaliacao.votosutilavaliacao` guarda "recomenda o jogo?" (sim/não); a API expõe como `recomenda`.
 - Só avalia quem tem o jogo na biblioteca (conferido no backend, o banco não impede).
 - Cada pessoa avalia cada jogo uma vez (garantido pela chave primária da tabela).
+- Só desbloqueia conquista quem tem o jogo na biblioteca (conferido no backend). A API confia no pedido do usuário: não verifica se ele cumpriu a conquista.
 
 ## Melhorias futuras
 
