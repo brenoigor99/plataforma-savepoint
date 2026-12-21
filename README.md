@@ -98,6 +98,7 @@ A API precisa estar rodando em `http://localhost:3000`.
 
 - Responder 404 nas listas de um jogo inexistente (hoje devolvem `[]`).
 - Usar um banco separado para os testes (hoje eles deixam usuários `teste...` no banco de desenvolvimento).
+- Acabamento visual (identidade, navegação e telas responsivas).
 
 ## Testes
 
