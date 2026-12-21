@@ -1,60 +1,31 @@
-import { useEffect, useState } from 'react'
-import { JogoCard } from './components/JogoCard'
+// Link: um link que troca de página sem recarregar o navegador
+// Routes: o "mapa" de endereços; Route: uma linha do mapa
+import { Link, Route, Routes } from 'react-router'
+import { Catalogo } from './pages/Catalogo'
+import { JogoDetalhe } from './pages/JogoDetalhe'
 
-// o formato de cada jogo que a API devolve
-type Jogo = {
-  id: number
-  titulo: string
-  desenvolvedora: string
-  preco: string
-  classificacao: string | null
-}
-
+// O App é o "esqueleto" do site: o que aparece em TODAS as páginas
 function App() {
-  // [valor atual, função para mudar o valor] = useState(valor inicial)
-  const [jogos, setJogos] = useState<Jogo[]>([])
-  const [carregando, setCarregando] = useState(true)
-  const [erro, setErro] = useState('')
-
-  // roda uma vez, quando a página abre (por causa do [] no final)
-  useEffect(() => {
-    async function carregar() {
-      try {
-        const resposta = await fetch('http://localhost:3000/jogos')
-        if (!resposta.ok) {
-          throw new Error('Falha ao buscar os jogos')
-        }
-        setJogos(await resposta.json()) // guarda os jogos: a tela se redesenha
-      } catch {
-        setErro('Não foi possível carregar os jogos.')
-      } finally {
-        setCarregando(false) // deu certo ou errado, terminou de carregar
-      }
-    }
-    carregar()
-  }, [])
-
   return (
-    <main className="min-h-screen bg-slate-900 p-8 text-white">
-      <h1 className="text-3xl font-bold">SavePoint</h1>
-      <p className="mt-2 text-slate-300">Sua plataforma de jogos.</p>
+    <div className="min-h-screen bg-slate-900 p-8 text-white">
+      {/* Cabeçalho: fica fixo, não importa a página */}
+      <header className="mb-6">
+        <Link to="/" className="text-3xl font-bold">
+          SavePoint
+        </Link>
+        <p className="mt-2 text-slate-300">Sua plataforma de jogos.</p>
+      </header>
 
-      {carregando && <p className="mt-6 text-slate-400">Carregando...</p>}
-      {erro && <p className="mt-6 text-red-400">{erro}</p>}
-
-      <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {jogos.map((jogo) => (
-          <JogoCard
-            key={jogo.id}
-            titulo={jogo.titulo}
-            desenvolvedora={jogo.desenvolvedora}
-            preco={jogo.preco}
-            classificacao={jogo.classificacao ?? '-'}
-          />
-        ))}
-      </section>
-    </main>
+      {/* Só UMA destas rotas aparece por vez, conforme o endereço */}
+      <Routes>
+        {/* endereço "/" → mostra a tela do catálogo */}
+        <Route path="/" element={<Catalogo />} />
+        {/* endereço "/jogos/qualquer-coisa" → mostra o detalhe; ":id" é a parte variável */}
+        <Route path="/jogos/:id" element={<JogoDetalhe />} />
+      </Routes>
+    </div>
   )
 }
 
+// export default: é o que o main.tsx importa com "import App from ..."
 export default App
