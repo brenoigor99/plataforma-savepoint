@@ -48,6 +48,21 @@ O banco é criado automaticamente na primeira execução, com os scripts da past
    npm run dev
    ```
 
+## Executando o front-end
+
+1. Em outro terminal, entre na pasta `frontend/` e instale as dependências:
+   ```bash
+   cd frontend
+   npm install
+   ```
+2. Inicie em modo de desenvolvimento:
+   ```bash
+   npm run dev
+   ```
+3. Abra `http://localhost:5173` (e não `127.0.0.1`, que o CORS da API não libera).
+
+A API precisa estar rodando em `http://localhost:3000`.
+
 ## Endpoints
 
 | Método e rota | O que faz |
