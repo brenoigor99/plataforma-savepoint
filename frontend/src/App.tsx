@@ -3,6 +3,7 @@
 import { Link, Route, Routes } from 'react-router'
 import { Catalogo } from './pages/Catalogo'
 import { JogoDetalhe } from './pages/JogoDetalhe'
+import { Login } from './pages/Login'
 
 // O App é o "esqueleto" do site: o que aparece em TODAS as páginas
 function App() {
@@ -14,6 +15,11 @@ function App() {
           SavePoint
         </Link>
         <p className="mt-2 text-slate-300">Sua plataforma de jogos.</p>
+        <nav className="mt-3">
+          <Link to="/login" className="text-sm text-emerald-400">
+            Entrar
+          </Link>
+        </nav>
       </header>
 
       {/* Só UMA destas rotas aparece por vez, conforme o endereço */}
@@ -22,6 +28,7 @@ function App() {
         <Route path="/" element={<Catalogo />} />
         {/* endereço "/jogos/qualquer-coisa" → mostra o detalhe; ":id" é a parte variável */}
         <Route path="/jogos/:id" element={<JogoDetalhe />} />
+        <Route path="/login" element={<Login />} />
       </Routes>
     </div>
   )

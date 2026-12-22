@@ -17,3 +17,27 @@ export async function buscar<T>(caminho: string): Promise<T> {
   // converte o texto JSON da resposta em objeto/lista
   return resposta.json()
 }
+
+// Envia dados para a API (POST) e devolve a resposta já convertida.
+// "corpo" é o que vai no corpo do pedido (ex.: { email, senha }).
+// unknown = "qualquer coisa": o JSON.stringify aceita qualquer valor.
+export async function enviar<T>(caminho: string, corpo: unknown): Promise<T> {
+  let resposta: Response
+  try {
+    resposta = await fetch(`${API_URL}${caminho}`, {
+      method: 'POST', // por padrão o fetch faz GET; aqui queremos enviar dados
+      headers: { 'Content-Type': 'application/json' }, // avisa que o corpo é JSON
+      body: JSON.stringify(corpo), // converte o objeto em texto JSON
+    })
+  } catch {
+    // o fetch só falha de vez quando não consegue nem falar com o servidor
+    throw new Error('Não foi possível conectar ao servidor.')
+  }
+
+  const dados = await resposta.json()
+  if (!resposta.ok) {
+    // as mensagens da nossa API já são amigáveis (ex.: "E-mail ou senha incorretos")
+    throw new Error(dados.message ?? 'Erro inesperado.')
+  }
+  return dados
+}
