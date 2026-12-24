@@ -1,36 +1,54 @@
 import { useState } from 'react'
-// FormEvent é só o TIPO do evento de envio do formulário (por isso "import type")
 import type { FormEvent } from 'react'
+// useNavigate: troca de página pelo código (o Link troca por clique)
+import { useNavigate } from 'react-router'
 import { enviar } from '../api'
+import { lerToken, removerToken, salvarToken } from '../auth'
 
 export function Login() {
-  // Uma memória para cada coisa que muda na tela
-  const [email, setEmail] = useState('') // o que está digitado no campo e-mail
-  const [senha, setSenha] = useState('') // o que está digitado no campo senha
-  const [erro, setErro] = useState('') // mensagem de erro ('' = nenhuma)
-  const [mensagem, setMensagem] = useState('') // mensagem de sucesso
-  const [enviando, setEnviando] = useState(false) // true enquanto espera a API
+  const [email, setEmail] = useState('')
+  const [senha, setSenha] = useState('')
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  // começa true se já existe um token guardado
+  const [logado, setLogado] = useState(lerToken() !== null)
+  const navegar = useNavigate() // ex.: navegar('/') vai para o catálogo
 
-  // Roda quando o formulário é enviado
   async function entrar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault() // sem isto, o navegador recarregaria a página
-    setErro('') // limpa os avisos da tentativa anterior
-    setMensagem('')
+    evento.preventDefault() // não recarrega a página
+    setErro('')
     setEnviando(true)
     try {
-      // POST /auth/login com os dois campos; <{ token: string }> diz o que esperamos de volta
-      await enviar<{ token: string }>('/auth/login', { email, senha })
-      setMensagem('Login feito com sucesso!') // o token será guardado na parte 2
+      // a API devolve { token: '...' }; as chaves no const tiram o token de dentro
+      const { token } = await enviar<{ token: string }>('/auth/login', { email, senha })
+      salvarToken(token)
+      navegar('/')
     } catch (falha) {
-      // a mensagem do erro vem da API (ou de "não conectou")
       setErro(falha instanceof Error ? falha.message : 'Erro inesperado.')
     } finally {
-      setEnviando(false) // liberou o botão, com sucesso ou erro
+      setEnviando(false)
     }
   }
 
+  function sair() {
+    removerToken()
+    setLogado(false)
+  }
+
+  // Se já está logado, mostra outra coisa no lugar do formulário.
+  // Este "if" fica DEPOIS de todos os useState, que precisam rodar sempre
+  if (logado) {
+    return (
+      <div className="space-y-4">
+        <p>Você já está logado.</p>
+        <button onClick={sair} className="rounded bg-slate-700 px-4 py-2">
+          Sair
+        </button>
+      </div>
+    )
+  }
+
   return (
-    // onSubmit liga o formulário à função "entrar"
     <form onSubmit={entrar} className="max-w-sm space-y-4">
       <h2 className="text-2xl font-bold">Entrar</h2>
 
@@ -38,8 +56,7 @@ export function Login() {
         <span className="text-sm text-slate-300">E-mail</span>
         <input
           type="email"
-          value={email} // o campo SEMPRE mostra o que está na memória
-          // a cada tecla, guardamos o novo texto na memória e o React redesenha
+          value={email}
           onChange={(evento) => setEmail(evento.target.value)}
           className="mt-1 w-full rounded bg-slate-800 p-2"
         />
@@ -48,7 +65,7 @@ export function Login() {
       <label className="block">
         <span className="text-sm text-slate-300">Senha</span>
         <input
-          type="password" // mostra bolinhas no lugar das letras
+          type="password"
           value={senha}
           onChange={(evento) => setSenha(evento.target.value)}
           className="mt-1 w-full rounded bg-slate-800 p-2"
@@ -56,11 +73,10 @@ export function Login() {
       </label>
 
       {erro && <p className="text-red-400">{erro}</p>}
-      {mensagem && <p className="text-emerald-400">{mensagem}</p>}
 
       <button
-        type="submit" // dispara o onSubmit do formulário
-        disabled={enviando} // desativa o botão enquanto espera a API
+        type="submit"
+        disabled={enviando}
         className="rounded bg-emerald-500 px-4 py-2 font-semibold text-slate-900 disabled:opacity-50"
       >
         {enviando ? 'Entrando...' : 'Entrar'}
