@@ -4,8 +4,6 @@ import { Link, useNavigate } from 'react-router'
 import { enviar } from '../api'
 
 export function Cadastro() {
-  // 1. COMPLETE: crie os useState para nickname, email, senha (todos ''),
-  //    erro ('') e enviando (false)
   const [nickname, setNickname] = useState('')
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
@@ -28,21 +26,12 @@ export function Cadastro() {
     } finally {
         setEnviando(false)
     }
-    // - evite o reload da página com evento.preventDefault()
-    // - limpe o erro e marque enviando = true
-    // - no try: chame await enviar('/auth/register', { nickname, email, senha })
-    //           e depois chame navegar('/login')
-    // - no catch (falha): salve a mensagem em setErro(...) igual ao Login.tsx
-    // - no finally: volte setEnviando(false)
   }
 
   return (
     <form onSubmit={cadastrar} className="max-w-sm space-y-4">
       <h2 className="text-2xl font-bold">Criar conta</h2>
 
-      {/* 3. COMPLETE: crie os 3 campos (Nickname type="text", E-mail type="email", Senha type="password")
-          ligando value e onChange em cada useState.
-          Dica: você pode colocar minLength={3} no nickname e minLength={8} na senha */}
       <label className="block">
         <span className="text-sm text-slate-300">Nickname</span>
         <input

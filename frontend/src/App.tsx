@@ -6,6 +6,7 @@ import { Catalogo } from './pages/Catalogo'
 import { JogoDetalhe } from './pages/JogoDetalhe'
 import { Login } from './pages/Login'
 import { Cadastro } from './pages/Cadastro'
+import { RotaProtegida } from './components/RotaProtegida'
 
 // Formato que o GET /auth/me devolve
 type UsuarioMe = {
@@ -76,6 +77,14 @@ function App() {
         <Route path="/jogos/:id" element={<JogoDetalhe />} />
         <Route path="/login" element={<Login logado={logado} aoEntrar={entrar} aoSair={sair} />} />
         <Route path="/cadastro" element={<Cadastro />} />
+        <Route
+          path="/biblioteca"
+          element={
+            <RotaProtegida logado={logado}>
+              <p>Área protegida: Minha Biblioteca</p>
+            </RotaProtegida>
+          }
+/>
       </Routes>
     </div>
   )
