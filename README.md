@@ -84,6 +84,16 @@ A API precisa estar rodando em `http://localhost:3000`.
 | GET /biblioteca | jogos do usuário logado (exige token) |
 | POST /conquistas/:id/desbloqueio | desbloqueia uma conquista do jogo que o usuário possui (exige token) |
 
+## Rotas do front-end
+
+| Caminho | O que exibe |
+|---|---|
+| `/` | Catálogo de jogos |
+| `/jogos/:id` | Detalhes do jogo (gêneros, DLCs, conquistas, servidores e avaliações) |
+| `/login` | Autenticação do usuário |
+| `/cadastro` | Criação de conta |
+| `/biblioteca` | Área autenticada (redireciona para `/login` se não estiver logado) |
+
 ## Decisões
 
 - Preços vêm sempre do banco, nunca do cliente.
@@ -93,6 +103,8 @@ A API precisa estar rodando em `http://localhost:3000`.
 - Só avalia quem tem o jogo na biblioteca (conferido no backend, o banco não impede).
 - Cada pessoa avalia cada jogo uma vez (garantido pela chave primária da tabela).
 - Só desbloqueia conquista quem tem o jogo na biblioteca (conferido no backend). A API confia no pedido do usuário: não verifica se ele cumpriu a conquista.
+- O front-end armazena o JWT no `localStorage` (`savepoint_token`) e o envia no cabeçalho `Authorization: Bearer ...` via `api.ts`.
+- Rotas privadas do front-end usam o componente `RotaProtegida`; se o `/auth/me` rejeitar o token (ex.: expirado), a sessão local é limpa e o usuário é redirecionado para `/login`.
 
 ## Melhorias futuras
 
