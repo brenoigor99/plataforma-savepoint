@@ -5,6 +5,7 @@ import { lerToken, removerToken } from './auth'
 import { Catalogo } from './pages/Catalogo'
 import { JogoDetalhe } from './pages/JogoDetalhe'
 import { Login } from './pages/Login'
+import { Cadastro } from './pages/Cadastro'
 
 // Formato que o GET /auth/me devolve
 type UsuarioMe = {
@@ -34,8 +35,6 @@ function App() {
       return
     }
 
-    // COMPLETE AQUI:
-    // 1. Chame buscar<UsuarioMe>('/auth/me')
     buscar<UsuarioMe>('/auth/me')
     .then((usuario) => {
       setNickname(usuario.nickname)
@@ -43,8 +42,6 @@ function App() {
     .catch(() => {
       sair()
     })
-    // 2. No .then((usuario) => ...), salve usuario.nickname com setNickname
-    // 3. No .catch(() => ...), chame sair() (se o token venceu/deu 401, desloga limpo)
   }, [logado])
 
   return (
@@ -53,19 +50,23 @@ function App() {
         <Link to="/" className="text-3xl font-bold">
           SavePoint
         </Link>
-        <p className="mt-2 text-slate-300">Sua plataforma de jogos.</p>
         <nav className="mt-3 flex items-center gap-4">
           {logado ? (
             <>
-              {nickname && <span className="text-sm text-slate-300">Olá, {nickname}</span>}              
+              {nickname && <span className="text-sm text-slate-300">Olá, {nickname}</span>}
               <button onClick={sair} className="text-sm text-emerald-400">
                 Sair
               </button>
             </>
           ) : (
-            <Link to="/login" className="text-sm text-emerald-400">
-              Entrar
-            </Link>
+            <>
+              <Link to="/login" className="text-sm text-emerald-400">
+                Entrar
+              </Link>
+              <Link to="/cadastro" className="text-sm text-slate-300 hover:text-white">
+                Criar conta
+              </Link>
+            </>
           )}
         </nav>
       </header>
@@ -74,6 +75,7 @@ function App() {
         <Route path="/" element={<Catalogo />} />
         <Route path="/jogos/:id" element={<JogoDetalhe />} />
         <Route path="/login" element={<Login logado={logado} aoEntrar={entrar} aoSair={sair} />} />
+        <Route path="/cadastro" element={<Cadastro />} />
       </Routes>
     </div>
   )
