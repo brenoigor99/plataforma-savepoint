@@ -15,7 +15,8 @@ function App() {
   }
 
   function sair() {
-    // TODO 1: duas linhas, como você fez no Login
+    removerToken()
+    setLogado(false)
   }
 
   return (
@@ -26,18 +27,15 @@ function App() {
         </Link>
         <p className="mt-2 text-slate-300">Sua plataforma de jogos.</p>
         <nav className="mt-3">
-          {/* TODO 2: troque este Link por um ternário:
-              se logado, um <button onClick={sair}>Sair</button>; senão, este Link */}
-          <Link to="/login" className="text-sm text-emerald-400">
+          {logado ? <button onClick={sair}>Sair</button> : <Link to="/login" className="text-sm text-emerald-400">
             Entrar
-          </Link>
+          </Link>}
         </nav>
       </header>
 
       <Routes>
         <Route path="/" element={<Catalogo />} />
         <Route path="/jogos/:id" element={<JogoDetalhe />} />
-        {/* o Login recebe um dado (logado) e duas funções */}
         <Route path="/login" element={<Login logado={logado} aoEntrar={entrar} aoSair={sair} />} />
       </Routes>
     </div>

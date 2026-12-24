@@ -3,15 +3,20 @@ import type { FormEvent } from 'react'
 // useNavigate: troca de página pelo código (o Link troca por clique)
 import { useNavigate } from 'react-router'
 import { enviar } from '../api'
-import { lerToken, removerToken, salvarToken } from '../auth'
+import { salvarToken } from '../auth'
 
-export function Login() {
+// o que o Login recebe do App. "() => void" = uma função que não devolve nada
+type LoginProps = {
+  logado: boolean
+  aoEntrar: () => void
+  aoSair: () => void
+}
+
+export function Login({ logado, aoEntrar, aoSair }: LoginProps) {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
-  // começa true se já existe um token guardado
-  const [logado, setLogado] = useState(lerToken() !== null)
   const navegar = useNavigate() // ex.: navegar('/') vai para o catálogo
 
   async function entrar(evento: FormEvent<HTMLFormElement>) {
@@ -22,6 +27,7 @@ export function Login() {
       // a API devolve { token: '...' }; as chaves no const tiram o token de dentro
       const { token } = await enviar<{ token: string }>('/auth/login', { email, senha })
       salvarToken(token)
+      aoEntrar()
       navegar('/')
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : 'Erro inesperado.')
@@ -30,18 +36,13 @@ export function Login() {
     }
   }
 
-  function sair() {
-    removerToken()
-    setLogado(false)
-  }
-
   // Se já está logado, mostra outra coisa no lugar do formulário.
   // Este "if" fica DEPOIS de todos os useState, que precisam rodar sempre
   if (logado) {
     return (
       <div className="space-y-4">
         <p>Você já está logado.</p>
-        <button onClick={sair} className="rounded bg-slate-700 px-4 py-2">
+        <button onClick={aoSair} className="rounded bg-slate-700 px-4 py-2">
           Sair
         </button>
       </div>
