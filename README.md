@@ -63,6 +63,16 @@ O banco é criado automaticamente na primeira execução, com os scripts da past
 
 A API precisa estar rodando em `http://localhost:3000`.
 
+## Rotas do front-end
+
+| Caminho | O que exibe |
+|---|---|
+| `/` | Catálogo de jogos |
+| `/jogos/:id` | Detalhes do jogo (gêneros, DLCs, conquistas, servidores e avaliações) |
+| `/login` | Autenticação do usuário |
+| `/cadastro` | Criação de conta |
+| `/biblioteca` | Área autenticada (redireciona para `/login` se não estiver logado) |
+
 ## Endpoints
 
 | Método e rota | O que faz |
@@ -83,16 +93,6 @@ A API precisa estar rodando em `http://localhost:3000`.
 | POST /compras/dlc | compra uma DLC (exige token e o jogo base) |
 | GET /biblioteca | jogos do usuário logado (exige token) |
 | POST /conquistas/:id/desbloqueio | desbloqueia uma conquista do jogo que o usuário possui (exige token) |
-
-## Rotas do front-end
-
-| Caminho | O que exibe |
-|---|---|
-| `/` | Catálogo de jogos |
-| `/jogos/:id` | Detalhes do jogo (gêneros, DLCs, conquistas, servidores e avaliações) |
-| `/login` | Autenticação do usuário |
-| `/cadastro` | Criação de conta |
-| `/biblioteca` | Área autenticada (redireciona para `/login` se não estiver logado) |
 
 ## Decisões
 
