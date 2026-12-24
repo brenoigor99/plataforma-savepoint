@@ -1,15 +1,22 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Route, Routes } from 'react-router'
+import { buscar } from './api'
 import { lerToken, removerToken } from './auth'
 import { Catalogo } from './pages/Catalogo'
 import { JogoDetalhe } from './pages/JogoDetalhe'
 import { Login } from './pages/Login'
 
-function App() {
-  // a memória subiu para cá; começa true se já houver um token guardado
-  const [logado, setLogado] = useState(lerToken() !== null)
+// Formato que o GET /auth/me devolve
+type UsuarioMe = {
+  id: number
+  nickname: string
+  email: string
+}
 
-  // a "campainha" que o Login vai tocar quando o login der certo
+function App() {
+  const [logado, setLogado] = useState(lerToken() !== null)
+  const [nickname, setNickname] = useState('')
+
   function entrar() {
     setLogado(true)
   }
@@ -17,7 +24,28 @@ function App() {
   function sair() {
     removerToken()
     setLogado(false)
+    setNickname('')
   }
+
+  // Roda sempre que "logado" mudar (ao abrir a página, ao entrar ou ao sair)
+  useEffect(() => {
+    if (!logado) {
+      setNickname('')
+      return
+    }
+
+    // COMPLETE AQUI:
+    // 1. Chame buscar<UsuarioMe>('/auth/me')
+    buscar<UsuarioMe>('/auth/me')
+    .then((usuario) => {
+      setNickname(usuario.nickname)
+    })
+    .catch(() => {
+      sair()
+    })
+    // 2. No .then((usuario) => ...), salve usuario.nickname com setNickname
+    // 3. No .catch(() => ...), chame sair() (se o token venceu/deu 401, desloga limpo)
+  }, [logado])
 
   return (
     <div className="min-h-screen bg-slate-900 p-8 text-white">
@@ -26,10 +54,19 @@ function App() {
           SavePoint
         </Link>
         <p className="mt-2 text-slate-300">Sua plataforma de jogos.</p>
-        <nav className="mt-3">
-          {logado ? <button onClick={sair}>Sair</button> : <Link to="/login" className="text-sm text-emerald-400">
-            Entrar
-          </Link>}
+        <nav className="mt-3 flex items-center gap-4">
+          {logado ? (
+            <>
+              {nickname && <span className="text-sm text-slate-300">Olá, {nickname}</span>}              
+              <button onClick={sair} className="text-sm text-emerald-400">
+                Sair
+              </button>
+            </>
+          ) : (
+            <Link to="/login" className="text-sm text-emerald-400">
+              Entrar
+            </Link>
+          )}
         </nav>
       </header>
 

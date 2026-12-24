@@ -1,20 +1,24 @@
+import { lerToken } from './auth'
+
 // Endereço base da API
 export const API_URL = 'http://localhost:3000'
 
-// Busca um caminho da API (ex.: '/jogos/2/dlcs') e devolve o JSON já convertido.
-// <T> é um "tipo de enfeite": quem chama diz qual é o formato esperado do resultado.
-// Ex.: buscar<Dlc[]>('/jogos/2/dlcs') promete devolver uma lista de Dlc.
 export async function buscar<T>(caminho: string): Promise<T> {
-  // junta o endereço base com o caminho e faz o pedido
-  const resposta = await fetch(`${API_URL}${caminho}`)
+  // Record<string, string> = objeto onde chave e valor são textos
+  const headers: Record<string, string> = {}
+  const token = lerToken()
 
-  // ok é falso para 400, 404, 500... nesses casos, lançamos um erro
+  // Se existir token, adicione no objeto headers a chave Authorization
+  // no formato: `Bearer ${token}`
+  if (token) headers['Authorization'] = `Bearer ${token}`
+
+  // Passa os headers junto do pedido (se não houver token, vai vazio mesmo)
+  const resposta = await fetch(`${API_URL}${caminho}`, { headers })
+
   if (!resposta.ok) {
-    // guardamos o código no texto do erro, ex.: "HTTP 404", para a tela decidir a mensagem
     throw new Error(`HTTP ${resposta.status}`)
   }
 
-  // converte o texto JSON da resposta em objeto/lista
   return resposta.json()
 }
 
