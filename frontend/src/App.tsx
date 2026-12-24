@@ -1,31 +1,93 @@
-// Link: um link que troca de página sem recarregar o navegador
-// Routes: o "mapa" de endereços; Route: uma linha do mapa
+import { useEffect, useState } from 'react'
 import { Link, Route, Routes } from 'react-router'
+import { buscar } from './api'
+import { lerToken, removerToken } from './auth'
 import { Catalogo } from './pages/Catalogo'
 import { JogoDetalhe } from './pages/JogoDetalhe'
+import { Login } from './pages/Login'
+import { Cadastro } from './pages/Cadastro'
+import { RotaProtegida } from './components/RotaProtegida'
 
-// O App é o "esqueleto" do site: o que aparece em TODAS as páginas
+// Formato que o GET /auth/me devolve
+type UsuarioMe = {
+  id: number
+  nickname: string
+  email: string
+}
+
 function App() {
+  const [logado, setLogado] = useState(lerToken() !== null)
+  const [nickname, setNickname] = useState('')
+
+  function entrar() {
+    setLogado(true)
+  }
+
+  function sair() {
+    removerToken()
+    setLogado(false)
+    setNickname('')
+  }
+
+  // Roda sempre que "logado" mudar (ao abrir a página, ao entrar ou ao sair)
+  useEffect(() => {
+    if (!logado) {
+      setNickname('')
+      return
+    }
+
+    buscar<UsuarioMe>('/auth/me')
+    .then((usuario) => {
+      setNickname(usuario.nickname)
+    })
+    .catch(() => {
+      sair()
+    })
+  }, [logado])
+
   return (
     <div className="min-h-screen bg-slate-900 p-8 text-white">
-      {/* Cabeçalho: fica fixo, não importa a página */}
       <header className="mb-6">
         <Link to="/" className="text-3xl font-bold">
           SavePoint
         </Link>
-        <p className="mt-2 text-slate-300">Sua plataforma de jogos.</p>
+        <nav className="mt-3 flex items-center gap-4">
+          {logado ? (
+            <>
+              {nickname && <span className="text-sm text-slate-300">Olá, {nickname}</span>}
+              <button onClick={sair} className="text-sm text-emerald-400">
+                Sair
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="text-sm text-emerald-400">
+                Entrar
+              </Link>
+              <Link to="/cadastro" className="text-sm text-slate-300 hover:text-white">
+                Criar conta
+              </Link>
+            </>
+          )}
+        </nav>
       </header>
 
-      {/* Só UMA destas rotas aparece por vez, conforme o endereço */}
       <Routes>
-        {/* endereço "/" → mostra a tela do catálogo */}
         <Route path="/" element={<Catalogo />} />
-        {/* endereço "/jogos/qualquer-coisa" → mostra o detalhe; ":id" é a parte variável */}
         <Route path="/jogos/:id" element={<JogoDetalhe />} />
+        <Route path="/login" element={<Login logado={logado} aoEntrar={entrar} aoSair={sair} />} />
+        <Route path="/cadastro" element={<Cadastro />} />
+        <Route
+          path="/biblioteca"
+          element={
+            <RotaProtegida logado={logado}>
+              <p>Área protegida: Minha Biblioteca</p>
+            </RotaProtegida>
+          }
+/>
       </Routes>
     </div>
   )
 }
 
-// export default: é o que o main.tsx importa com "import App from ..."
 export default App
