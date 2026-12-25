@@ -40,8 +40,10 @@ function App() {
     .then((usuario) => {
       setNickname(usuario.nickname)
     })
-    .catch(() => {
-      sair()
+    .catch((falha: Error) => {
+      if (falha.message === 'HTTP 401'){
+        sair()
+      }
     })
   }, [logado])
 
