@@ -11,7 +11,7 @@ it('GET /jogos lista o catálogo', async () => {
   const res = await request(app).get('/jogos');
   expect(res.status).toBe(200);
   expect(res.body).toContainEqual(
-    expect.objectContaining({ titulo: 'Hades', preco: '79.90' })
+    expect.objectContaining({ titulo: 'Hades', preco: '79.90', generos: expect.arrayContaining(['Roguelike'])})
   );
 });
 

@@ -16,20 +16,30 @@ type JogoCatalogo = {
   preco: string; // o pg entrega NUMERIC como texto, para não perder precisão
   dataLancamento: string | null; // texto OU nulo
   classificacao: string | null;
+  descricao: string | null;
+  generos: string[];
 };
 
 jogosRouter.get('/', async (_req: Request, res: Response) => {
   // <JogoCatalogo> informa ao TypeScript o que esperamos (não confere o banco)
   const result = await pool.query<JogoCatalogo>(`
     SELECT
-      idjogo AS id,
-      titulojogo AS titulo,
-      nomedesenvolvedora AS desenvolvedora,
-      precojogo AS preco,
-      data_lancamentojogo::text AS "dataLancamento",
-      classificacao_indicativajogo AS classificacao
-    FROM vw_catalogo_jogos
-    ORDER BY titulojogo
+      v.idjogo AS id,
+      v.titulojogo AS titulo,
+      v.nomedesenvolvedora AS desenvolvedora,
+      v.precojogo AS preco,
+      v.data_lancamentojogo::text AS "dataLancamento",
+      v.classificacao_indicativajogo AS classificacao,
+      j.descricaojogo AS descricao,
+      -- uma lista com os gêneros deste jogo
+      ARRAY(
+        SELECT g.nomegenero::text
+        FROM vw_jogos_por_genero g
+        WHERE g.idjogo = v.idjogo
+      ) AS generos
+    FROM vw_catalogo_jogos v
+    JOIN jogo j ON j.idjogo = v.idjogo
+    ORDER BY v.titulojogo
   `);
 
   res.json(result.rows); // rows é o array de linhas
