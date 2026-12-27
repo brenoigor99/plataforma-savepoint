@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { API_URL } from '../api' // endereço base da API
 import { JogoCard } from '../components/JogoCard'
+import { degradeCapa, formatarPreco } from '../JogoVisual'
 
 // O formato de cada jogo que o GET /jogos devolve
 // "string | null" significa: texto OU vazio (nem todo jogo tem classificação)
@@ -42,23 +43,38 @@ export function Catalogo() {
     carregar()
   }, []) // [] = rode só uma vez, quando a página abre
 
+  // o 1º jogo vai para o destaque; "...outros" junta o restante
+  const [destaque, ...outros] = jogos
+
   return (
     <div>
-      {/* "a && b": mostra b somente se a for verdadeiro */}
-      {carregando && <p className="text-slate-400">Carregando...</p>}
+      <h1 className="mb-6 font-titulo text-3xl font-bold">Catálogo</h1>
+
+      {carregando && <p className="text-suave">Carregando...</p>}
       {erro && <p className="text-red-400">{erro}</p>}
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {/* map: transforma cada jogo da lista em um link com um cartão dentro */}
-        {jogos.map((jogo) => (
-          // key: etiqueta única que o React exige em listas; vai no elemento de fora
+      {/* só existe se a lista tiver algum jogo */}
+      {destaque && (
+        <Link
+          to={`/jogos/${destaque.id}`}
+          className="mb-4 flex min-h-64 flex-col items-start justify-end rounded-lg border border-borda p-6 hover:border-brasa"
+          style={{ background: degradeCapa(destaque.id) }}
+        >
+          <p className="text-sm">Em destaque · {destaque.desenvolvedora}</p>
+          <h2 className="font-titulo text-4xl font-bold">{destaque.titulo}</h2>
+          <span className="botao mt-4">Ver jogo · {formatarPreco(destaque.preco)}</span>
+        </Link>
+      )}
+
+      {/* os demais, em duas colunas */}
+      <section className="grid gap-4 sm:grid-cols-2">
+        {outros.map((jogo) => (
           <Link key={jogo.id} to={`/jogos/${jogo.id}`}>
             <JogoCard
               id={jogo.id}
               titulo={jogo.titulo}
               desenvolvedora={jogo.desenvolvedora}
               preco={jogo.preco}
-              // ?? usa '-' se a classificação vier vazia
               classificacao={jogo.classificacao ?? '-'}
             />
           </Link>
