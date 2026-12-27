@@ -54,6 +54,7 @@ export function Catalogo() {
           // key: etiqueta única que o React exige em listas; vai no elemento de fora
           <Link key={jogo.id} to={`/jogos/${jogo.id}`}>
             <JogoCard
+              id={jogo.id}
               titulo={jogo.titulo}
               desenvolvedora={jogo.desenvolvedora}
               preco={jogo.preco}
