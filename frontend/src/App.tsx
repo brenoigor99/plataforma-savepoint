@@ -48,25 +48,30 @@ function App() {
   }, [logado])
 
   return (
-    <div className="min-h-screen bg-slate-900 p-8 text-white">
-      <header className="mb-6">
-        <Link to="/" className="text-3xl font-bold">
+    <div className="mx-auto min-h-screen max-w-5xl px-4 py-6">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-borda pb-4">
+        {/* o logo leva ao catálogo */}
+        <Link to="/" className="flex items-center gap-3 font-titulo text-2xl font-bold">
+          {/* losango com brilho (só enfeite) */}
+          <span aria-hidden="true" className="size-3 rotate-45 bg-brasa shadow-[0_0_16px] shadow-brasa" />
           SavePoint
         </Link>
-        <nav className="mt-3 flex items-center gap-4">
+
+        {/* menu: muda conforme o usuário está logado ou não */}
+        <nav className="flex items-center gap-4 text-sm">
           {logado ? (
             <>
-              {nickname && <span className="text-sm text-slate-300">Olá, {nickname}</span>}
-              <button onClick={sair} className="text-sm text-emerald-400">
+              {nickname && <span className="text-suave">Olá, {nickname}</span>}
+              <button onClick={sair} className="cursor-pointer text-brasa">
                 Sair
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" className="text-sm text-emerald-400">
+              <Link to="/login" className="text-brasa">
                 Entrar
               </Link>
-              <Link to="/cadastro" className="text-sm text-slate-300 hover:text-white">
+              <Link to="/cadastro" className="botao">
                 Criar conta
               </Link>
             </>
@@ -74,20 +79,23 @@ function App() {
         </nav>
       </header>
 
-      <Routes>
-        <Route path="/" element={<Catalogo />} />
-        <Route path="/jogos/:id" element={<JogoDetalhe />} />
-        <Route path="/login" element={<Login logado={logado} aoEntrar={entrar} aoSair={sair} />} />
-        <Route path="/cadastro" element={<Cadastro />} />
-        <Route
-          path="/biblioteca"
-          element={
-            <RotaProtegida logado={logado}>
-              <p>Área protegida: Minha Biblioteca</p>
-            </RotaProtegida>
-          }
-/>
-      </Routes>
+      {/* main: o conteúdo que muda de acordo com o endereço */}
+      <main>
+        <Routes>
+          <Route path="/" element={<Catalogo />} />
+          <Route path="/jogos/:id" element={<JogoDetalhe />} />
+          <Route path="/login" element={<Login logado={logado} aoEntrar={entrar} aoSair={sair} />} />
+          <Route path="/cadastro" element={<Cadastro />} />
+          <Route
+            path="/biblioteca"
+            element={
+              <RotaProtegida logado={logado}>
+                <p>Área protegida: Minha Biblioteca</p>
+              </RotaProtegida>
+            }
+          />
+        </Routes>
+      </main>
     </div>
   )
 }

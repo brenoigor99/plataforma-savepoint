@@ -1,1 +1,34 @@
+/* carrega o Tailwind */
 @import "tailwindcss";
+
+/* tema: cada variável cria classes (--color-brasa -> bg-brasa, text-brasa) */
+@theme {
+  --color-noite: #141b34;  /* fundo do site */
+  --color-painel: #1e2747; /* fundo dos cartões */
+  --color-borda: #34406b;  /* linhas e contornos */
+  --color-texto: #e8ecf8;  /* texto principal */
+  --color-suave: #9aa6c9;  /* texto secundário */
+  --color-brasa: #ffb547;  /* botões e destaques */
+
+  --font-sans: "Figtree", system-ui, sans-serif;          /* fonte padrão */
+  --font-titulo: "Chakra Petch", system-ui, sans-serif;   /* classe font-titulo */
+}
+
+/* estilo da página inteira. @apply usa classes do Tailwind dentro do CSS */
+body {
+  @apply bg-noite font-sans text-texto;
+}
+
+/* classe nossa, para não repetir a mesma lista em todo botão */
+@layer components {
+  .botao {
+    /* formato, cores e letra */
+    @apply cursor-pointer rounded-md bg-brasa px-4 py-2 text-sm font-semibold text-noite;
+    /* clareia quando o mouse passa */
+    @apply hover:brightness-110;
+    /* contorno para quem navega pelo teclado */
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-texto;
+    /* aparência de botão desativado (ex.: enquanto envia a compra) */
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}
