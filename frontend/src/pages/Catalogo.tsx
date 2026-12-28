@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { API_URL } from '../api' // endereço base da API
-import { JogoCard } from '../components/JogoCard'
-import { degradeCapa, formatarPreco } from '../JogoVisual'
+import { fundoCapa, formatarPreco } from '../JogoVisual'
+import { JogoLinha } from '../components/JogoLinha'
 
 // O formato de cada jogo que o GET /jogos devolve
 // "string | null" significa: texto OU vazio (nem todo jogo tem classificação)
@@ -12,6 +12,8 @@ type Jogo = {
   desenvolvedora: string
   preco: string
   classificacao: string | null
+  descricao: string | null
+  generos: string[]
 }
 
 // Componente da tela do catálogo: uma função que devolve o que será desenhado
@@ -57,25 +59,25 @@ export function Catalogo() {
       {destaque && (
         <Link
           to={`/jogos/${destaque.id}`}
-          className="mb-4 flex min-h-64 flex-col items-start justify-end rounded-lg border border-borda p-6 hover:border-brasa"
-          style={{ background: degradeCapa(destaque.id) }}
+          className="mb-4 flex aspect-[4/3] flex-col items-start justify-end rounded-lg border border-borda p-6 hover:border-brasa sm:aspect-video"
+          style={{ background: fundoCapa(destaque.id) }}
         >
           <p className="text-sm">Em destaque · {destaque.desenvolvedora}</p>
           <h2 className="font-titulo text-4xl font-bold">{destaque.titulo}</h2>
           <span className="botao mt-4">Ver jogo · {formatarPreco(destaque.preco)}</span>
         </Link>
       )}
-
-      {/* os demais, em duas colunas */}
-      <section className="grid gap-4 sm:grid-cols-2">
+      {/* os demais, um por linha */}
+      <section className="flex flex-col gap-3">
         {outros.map((jogo) => (
           <Link key={jogo.id} to={`/jogos/${jogo.id}`}>
-            <JogoCard
+            <JogoLinha
               id={jogo.id}
               titulo={jogo.titulo}
               desenvolvedora={jogo.desenvolvedora}
+              descricao={jogo.descricao}
+              generos={jogo.generos}
               preco={jogo.preco}
-              classificacao={jogo.classificacao ?? '-'}
             />
           </Link>
         ))}

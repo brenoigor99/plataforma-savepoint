@@ -12,7 +12,7 @@ export function JogoCard({ id, titulo, desenvolvedora, preco, classificacao }: J
   return (
     <article className="h-full overflow-hidden rounded-lg border border-borda bg-painel hover:border-brasa">
       {/* capa: imagem, ou degradê se ela faltar */}
-      <div className="flex aspect-[3/2] items-end p-4" style={{ background: fundoCapa(id) }}>
+      <div className="flex aspect-video items-end p-4" style={{ background: fundoCapa(id) }}>
         <h2 className="font-titulo text-2xl font-bold">{titulo}</h2>
       </div>
 
