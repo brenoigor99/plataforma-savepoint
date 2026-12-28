@@ -22,6 +22,8 @@ export function Catalogo() {
   const [jogos, setJogos] = useState<Jogo[]>([]) // a lista; começa vazia
   const [carregando, setCarregando] = useState(true) // true = ainda buscando
   const [erro, setErro] = useState('') // '' = sem erro
+  const [busca, setBusca] = useState('') // texto digitado
+  const [genero, setGenero] = useState('') // '' = todos
 
   // useEffect: código que roda DEPOIS de a tela aparecer (aqui, buscar os jogos)
   useEffect(() => {
@@ -46,7 +48,20 @@ export function Catalogo() {
   }, []) // [] = rode só uma vez, quando a página abre
 
   // o 1º jogo vai para o destaque; "...outros" junta o restante
-  const [destaque, ...outros] = jogos
+    const [destaque, ...outros] = jogos
+
+  // gêneros sem repetição: flatMap junta as listas, Set remove duplicados
+  const todosGeneros = [...new Set(jogos.flatMap((jogo) => jogo.generos))].sort()
+
+  const filtrados = jogos.filter((jogo) => {
+    const combinaNome = jogo.titulo.toLowerCase().includes(busca.toLowerCase()) // o título contém a busca?
+    const combinaGenero = genero === '' || jogo.generos.includes(genero) // sem gênero escolhido, ou o jogo tem o gênero?
+    return combinaNome && combinaGenero
+  })
+
+  // sem filtro: destaque + os outros. Com filtro: só o resultado
+  const filtrando = busca !== '' || genero !== ''
+  const lista = filtrando ? filtrados : outros
 
   return (
     <div>
@@ -55,8 +70,7 @@ export function Catalogo() {
       {carregando && <p className="text-suave">Carregando...</p>}
       {erro && <p className="text-red-400">{erro}</p>}
 
-      {/* só existe se a lista tiver algum jogo */}
-      {destaque && (
+      {!filtrando && destaque && (
         <Link
           to={`/jogos/${destaque.id}`}
           className="mb-4 flex aspect-[4/3] flex-col items-start justify-end rounded-lg border border-borda p-6 hover:border-brasa sm:aspect-video"
@@ -67,21 +81,53 @@ export function Catalogo() {
           <span className="botao mt-4">Ver jogo · {formatarPreco(destaque.preco)}</span>
         </Link>
       )}
-      {/* os demais, um por linha */}
-      <section className="flex flex-col gap-3">
-        {outros.map((jogo) => (
-          <Link key={jogo.id} to={`/jogos/${jogo.id}`}>
-            <JogoLinha
-              id={jogo.id}
-              titulo={jogo.titulo}
-              desenvolvedora={jogo.desenvolvedora}
-              descricao={jogo.descricao}
-              generos={jogo.generos}
-              preco={jogo.preco}
-            />
-          </Link>
-        ))}
-      </section>
+
+      {/* duas colunas: filtros e lista */}
+      <div className="grid items-start gap-4 sm:grid-cols-[12rem_1fr]">
+        <aside className="rounded-lg border border-borda bg-painel p-4">
+          <input
+            type="search"
+            aria-label="Buscar por nome"
+            placeholder="Buscar por nome"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            className="w-full rounded bg-noite px-3 py-2 text-sm"
+          />
+
+          <h2 className="mt-4 mb-2 font-titulo font-bold">Gêneros</h2>
+          <div className="flex flex-wrap gap-2 sm:flex-col sm:items-start">
+            {todosGeneros.map((nome) => (
+              <button
+                key={nome}
+                // clicar de novo no mesmo gênero desmarca
+                onClick={() => setGenero(genero === nome ? '' : nome)}
+                aria-pressed={genero === nome}
+                className={`cursor-pointer text-sm ${genero === nome ? 'font-semibold text-brasa' : 'text-suave'}`}
+              >
+                {nome}
+              </button>
+            ))}
+          </div>
+        </aside>
+
+        <section className="flex flex-col gap-3">
+          {!carregando && !erro && filtrando && lista.length === 0 && (
+            <p className="text-suave">Nenhum jogo encontrado.</p>
+          )}
+          {lista.map((jogo) => (
+            <Link key={jogo.id} to={`/jogos/${jogo.id}`}>
+              <JogoLinha
+                id={jogo.id}
+                titulo={jogo.titulo}
+                desenvolvedora={jogo.desenvolvedora}
+                descricao={jogo.descricao}
+                generos={jogo.generos}
+                preco={jogo.preco}
+              />
+            </Link>
+          ))}
+        </section>
+      </div>
     </div>
   )
 }
