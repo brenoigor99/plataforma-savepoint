@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { buscar } from '../api'
+import { Compra } from '../components/Compra'
 
 // O formato de cada coisa que a API devolve (só os campos que usamos)
 type Jogo = { id: number; titulo: string; preco: string }
@@ -71,6 +72,7 @@ export function JogoDetalhe() {
         <div className="mt-4">
           <h2 className="text-2xl font-bold">{dados.jogo.titulo}</h2>
           <p className="mt-2 font-bold text-emerald-400">R$ {dados.jogo.preco}</p>
+          <Compra jogoId={dados.jogo.id} />
 
           <section className="mt-6">
             <h3 className="text-lg font-semibold">Gêneros</h3>
