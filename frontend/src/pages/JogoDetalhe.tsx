@@ -72,7 +72,7 @@ export function JogoDetalhe() {
         <div className="mt-4">
           <h2 className="text-2xl font-bold">{dados.jogo.titulo}</h2>
           <p className="mt-2 font-bold text-emerald-400">R$ {dados.jogo.preco}</p>
-          <Compra jogoId={dados.jogo.id} />
+          <Compra tipo="jogo" id={dados.jogo.id} />
 
           <section className="mt-6">
             <h3 className="text-lg font-semibold">Gêneros</h3>
@@ -97,6 +97,7 @@ export function JogoDetalhe() {
               {dados.dlcs.map((dlc) => (
                 <li key={dlc.id}>
                   {dlc.titulo} · <span className="text-emerald-400">R$ {dlc.preco}</span>
+                  <Compra tipo='dlc' id={dlc.id} />
                 </li>
               ))}
             </ul>

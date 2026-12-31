@@ -3,9 +3,9 @@ import { Link } from 'react-router'
 import { enviar } from '../api'
 import { lerToken } from '../auth'
 
-type CompraProps = { jogoId: number }
+type CompraProps = { tipo: 'jogo' | 'dlc'; id: number }
 
-export function Compra({ jogoId }: CompraProps) {
+export function Compra({ tipo, id }: CompraProps) {
   const [metodo, setMetodo] = useState('PIX') // forma de pagamento
   const [enviando, setEnviando] = useState(false) // evita clique duplo
   const [sucesso, setSucesso] = useState(false)
@@ -15,7 +15,11 @@ export function Compra({ jogoId }: CompraProps) {
     setErro('')
     setEnviando(true)
     try {
-      await enviar('/compras', { jogoId, metodoPagamento: metodo })
+      if (tipo === 'jogo') {
+        await enviar('/compras', { jogoId: id, metodoPagamento: metodo })
+      } else {
+        await enviar('/compras/dlc', { dlcId: id, metodoPagamento: metodo })
+      }
       setSucesso(true)
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Erro inesperado.')
