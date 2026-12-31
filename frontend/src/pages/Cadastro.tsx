@@ -13,7 +13,6 @@ export function Cadastro() {
   const navegar = useNavigate()
 
   async function cadastrar(evento: FormEvent<HTMLFormElement>) {
-    // 2. COMPLETE:
     evento.preventDefault()
     setErro('')
     setEnviando(true)
