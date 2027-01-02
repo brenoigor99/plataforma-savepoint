@@ -50,7 +50,7 @@ it('depois de comprar o Hades, ele aparece na biblioteca', async () => {
   expect(res.status).toBe(200);
   expect(res.body).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({"titulo":"Hades"}),
+      expect.objectContaining({ jogoId: 2, titulo: 'Hades' }),
     ])
   );
 });
